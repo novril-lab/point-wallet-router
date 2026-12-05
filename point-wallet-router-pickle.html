@@ -455,7 +455,7 @@
       </div>
       <div class="toggle-row">
         <span>🔥 マリオット60,000pt毎ボーナス<br>（+5,000M）を適用</span>
-        <input type="checkbox" id="marriottBonusToggle" checked style="width:20px;height:20px;flex-shrink:0;">
+        <input type="checkbox" id="marriottBonusToggle" style="width:20px;height:20px;flex-shrink:0;">
       </div>
       <div class="toggle-row">
         <span>📈 dポイント増量キャンペーン（+10%）を想定</span>
@@ -739,7 +739,7 @@ function loadOpts() {
     const raw = localStorage.getItem(KEY_OPTS);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return { marriottBonus: true, dpointCamp: false };
+  return { marriottBonus: false, dpointCamp: false };
 }
 function saveOpts(opts) {
   localStorage.setItem(KEY_OPTS, JSON.stringify(opts));
@@ -1108,7 +1108,7 @@ document.getElementById("simTargetSelect").addEventListener("change", renderHold
 initSelects();
 const savedOpts = loadOpts();
 anaCardToggle.checked = !!savedOpts.anaCard;
-marriottBonusToggle.checked = savedOpts.marriottBonus !== false;
+marriottBonusToggle.checked = !!savedOpts.marriottBonus;
 dpointCampToggle.checked = !!savedOpts.dpointCamp;
 nimocaToggle.checked = !!savedOpts.nimocaRoute;
 mizuhoToggle.checked = !!savedOpts.mizuhoRoute;
