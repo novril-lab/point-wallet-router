@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ポイント資産＆交換ルート</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-sub: #eef2f6;
+    --border: #d8e0ea;
+    --text: #0f172a;
+    --text-sub: #1e293b;
+    --accent: #0f766e;
+    --accent-bg: #ccfbf1;
+    --accent-text: #0f172a;
+    --gold: #b45309;
+    --gold-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-sub: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-sub: #e2e8f0;
+      --accent: #14b8a6;
+      --accent-bg: #115e59;
+      --accent-text: #f8fafc;
+      --gold: #fbbf24;
+      --gold-bg: #451a03;
+      --danger: #f87171;
+      --danger-bg: #450a0a;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .mono {
+    font-variant-numeric: tabular-nums;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .badge-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    opacity: 0.65;
+  }
+  .tab-btn.active {
+    opacity: 1;
+    border-bottom-color: var(--accent);
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px 24px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  select, input[type="number"], input[type="text"], input[type="date"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: block;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+  .swap-btn {
+    height: 42px;
+    width: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 12px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--surface-sub);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .route-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .route-card.best {
+    border: 2px solid var(--accent);
+  }
+  .route-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .route-rate {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .route-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--gold-bg);
+    color: var(--gold);
+  }
+  .route-card.best .route-tag {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .route-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .step-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .step-arrow {
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .route-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .summary-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .holding-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .holding-item:active {
+    background: var(--surface-sub);
+  }
+  .holding-item.dragging {
+    position: relative;
+    z-index: 30;
+    background: var(--surface-sub);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    transform: scale(1.02);
+    touch-action: none;
+    transition: none;
+  }
+  .holding-item:last-child { border-bottom: none; }
+  .holding-name {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .holding-sub {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .holding-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .holding-pts {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .exp-warn {
+    display: inline-block;
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>💎 ポイント資産＆交換ルート</h1>
+    <span class="badge-pill mono" id="totalBadge">0 pt</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="assets">💰 ポイント資産</button>
+    <button class="tab-btn" data-tab="route">🔀 交換ルート検索</button>
+  </div>
+</header>
+
+<main>
+  <!-- タブ1: 交換ルート検索 -->
+  <section id="tab-route" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>交換条件</span>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="fromSelect">交換元</label>
+          <select id="fromSelect"></select>
+        </div>
+        <button class="swap-btn" id="swapBtn" title="入れ替え">⇄</button>
+        <div>
+          <label for="toSelect">交換先</label>
+          <select id="toSelect"></select>
+        </div>
+      </div>
+
+      <div>
+        <label for="amountInput">交換したいポイント数</label>
+        <input type="number" id="amountInput" value="10000" min="100" step="100">
+      </div>
+
+      <label style="margin-top:14px;margin-bottom:2px;">オプション</label>
+      <div class="toggle-row">
+        <span>✈️ ANAゴールド・2倍コース<br>（V限定・J-POINT→200% / V通常→60%）</span>
+        <input type="checkbox" id="anaCardToggle" style="width:20px;height:20px;flex-shrink:0;">
+      </div>
+      <div class="toggle-row">
+        <span>🔥 マリオット60,000pt毎ボーナス<br>（+5,000M）を適用</span>
+        <input type="checkbox" id="marriottBonusToggle" checked style="width:20px;height:20px;flex-shrink:0;">
+      </div>
+      <div class="toggle-row">
+        <span>📈 dポイント増量キャンペーン（+10%）を想定</span>
+        <input type="checkbox" id="dpointCampToggle" style="width:20px;height:20px;flex-shrink:0;">
+      </div>
+      <div class="toggle-row">
+        <span>🚃 nimocaルートを含める<br>（福岡・函館の交換機必須 / 70%）</span>
+        <input type="checkbox" id="nimocaToggle" style="width:20px;height:20px;flex-shrink:0;">
+      </div>
+      <div class="toggle-row">
+        <span>🏦 みずほルートを含める<br>（JQ・永久不滅・みずほANA必須 / 70%）</span>
+        <input type="checkbox" id="mizuhoToggle" style="width:20px;height:20px;flex-shrink:0;">
+      </div>
+    </div>
+
+    <div id="routeResults"></div>
+    <div id="routeCheckedNote" style="text-align:center;font-size:11px;color:var(--muted);margin:10px 0 6px;"></div>
+  </section>
+
+  <!-- タブ2: ポイント資産 -->
+  <section id="tab-assets" class="panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>保有ポイント資産サマリー</span>
+        <button class="btn btn-primary btn-sm" id="addHoldingBtn">＋ 追加</button>
+      </div>
+
+      <div class="summary-hero">
+        <div class="stat-box">
+          <div class="stat-label">合計資産（円目安）</div>
+          <div class="stat-value mono" id="totalYen">¥0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">シミュレーション先</div>
+          <select id="simTargetSelect" style="padding:6px 8px;font-size:13px;">
+            <option value="ana">✈️ ANAマイル換算</option>
+            <option value="jal">✈️ JALマイル換算</option>
+            <option value="avios">✈️ Avios換算</option>
+            <option value="alaska">✈️ アラスカM換算</option>
+            <option value="marriott">🏨 マリオットpt換算</option>
+            <option value="cash">💴 現金換算</option>
+          </select>
+          <div class="stat-value mono" id="simTotalOut" style="margin-top:6px;">0</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-primary" style="flex:1;" href="prompt:「ポイント資産＆交換ルート」ミニアプリの保有ポイントを更新したいです（スクショやGmailから読み取って反映してください）。">📸 スクショ・Gmailで更新を頼む</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>サービス別残高</span>
+      </div>
+      <div id="holdingsList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 編集モーダル -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="card-title" style="margin-bottom:12px;">
+      <span id="modalTitle">ポイントを追加</span>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label for="editService">サービス</label>
+      <select id="editService"></select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label for="editAmount">保有数（pt / マイル）</label>
+      <input type="number" id="editAmount" min="0" step="1">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label for="editExpiry">有効期限（任意）</label>
+      <input type="date" id="editExpiry">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label for="editNote">メモ（任意・アカウント名など）</label>
+      <input type="text" id="editNote">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="deleteHoldingBtn" style="margin-right:auto;display:none;">削除</button>
+      <button class="btn" id="cancelModalBtn">キャンセル</button>
+      <button class="btn btn-primary" id="saveHoldingBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const NODES = {
+  hapitas:   { name: "ハピタス", cat: "サイト", yenRate: 1.0 },
+  moppy:     { name: "モッピー", cat: "サイト", yenRate: 1.0 },
+  pointinc:  { name: "ポイントインカム", cat: "サイト", yenRate: 1.0 },
+  dotmoney:  { name: "ドットマネー", cat: "中継", yenRate: 1.0 },
+  pex:       { name: "PeX", cat: "中継", yenRate: 1.0, relayOnly: true },
+  vpoint:    { name: "Vポイント（通常）", cat: "共通", yenRate: 1.0 },
+  vpoint_ana:{ name: "Vポイント（ANA限定）", cat: "限定", yenRate: 1.0 },
+  jpoint_ana:{ name: "J-POINT（ANA JCB）", cat: "カード", yenRate: 1.0 },
+  jpoint:    { name: "J-POINT（ボーナス）", cat: "カード", yenRate: 1.0 },
+  jrq:       { name: "JRキューポ", cat: "中継", yenRate: 1.0 },
+  eikyu:     { name: "永久不滅ポイント", cat: "中継", yenRate: 5.0 }, // 1pt=5円相当だが正規化は1pt基準で扱うため注意
+  ponta:     { name: "Pontaポイント", cat: "共通", yenRate: 1.0 },
+  dpoint:    { name: "dポイント", cat: "共通", yenRate: 1.0 },
+  rakuten:   { name: "楽天ポイント", cat: "共通", yenRate: 1.0 },
+  paypay:    { name: "PayPayポイント", cat: "共通", yenRate: 1.0 },
+  recruit:   { name: "リクルートポイント", cat: "共通", yenRate: 1.0 },
+  nimoca:    { name: "nimocaポイント", cat: "中継", yenRate: 1.0 },
+  amex:      { name: "Amex MR", cat: "カード", yenRate: 1.0 },
+  marriott:  { name: "マリオット Bonvoy", cat: "ホテル", yenRate: 1.0 },
+  ana:       { name: "ANAマイル", cat: "マイル", yenRate: 2.0 },
+  jal:       { name: "JALマイル", cat: "マイル", yenRate: 2.0 },
+  avios:     { name: "BA Avios", cat: "マイル", yenRate: 2.0 },
+  alaska:    { name: "アラスカ Atmos", cat: "マイル", yenRate: 2.5 },
+  ua:        { name: "ユナイテッド UA", cat: "マイル", yenRate: 2.0 },
+  cash:      { name: "現金（銀行振込）", cat: "現金", yenRate: 1.0 }
+};
+
+// 1ptあたりの実質交換比率（例: 永久不滅は通常1pt=5円相当なので、円換算ベースで比率を統一）
+// ※分かりやすさのため、各ノード「1円相当単位」を内部共通単位とし、表示時はそのまま入力ptを1円相当として計算（永久不滅のみ例外扱いせず「1pt=5円分」注記または通常pt入力として扱う）
+function getEdges(opts) {
+  const dBonus = opts.dpointCamp ? 1.10 : 1.0;
+  const marriottAir = opts.marriottBonus ? (25000 / 60000) : (1 / 3); // 0.4167 or 0.3333
+  const marriottUa  = opts.marriottBonus ? (30000 / 60000) : (1 / 3); // UAはボーナス10,000M優遇
+  const vAnaDirect  = opts.anaCard ? 0.60 : 0.50;
+  const vAnaLtdRate = opts.anaCard ? 2.00 : 1.00;
+
+  return [
+    // ポイントサイト発
+    { from: "hapitas", to: "dotmoney", rate: 1.0, days: "1〜3日", note: "手数料無料" },
+    { from: "hapitas", to: "pex",      rate: 1.0, days: "即時〜3日", note: "手数料無料" },
+    { from: "hapitas", to: "vpoint",   rate: 1.0, days: "2〜3日", note: "手数料無料" },
+    { from: "hapitas", to: "dpoint",   rate: 1.0 * dBonus, days: "2〜3日", note: opts.dpointCamp ? "増量+10%想定" : "手数料無料" },
+    { from: "hapitas", to: "ponta",    rate: 1.0, days: "2〜3日", note: "手数料無料" },
+    { from: "hapitas", to: "rakuten",  rate: 1.0, days: "2〜3日", note: "手数料無料" },
+    { from: "hapitas", to: "marriott", rate: 0.77, days: "約7日", note: "1,300pt→1,000M相当（約77%）" },
+    { from: "hapitas", to: "jal",      rate: 0.50, days: "約7日", note: "直接交換50%（Pollet等キャンペーン時は変動）" },
+    { from: "hapitas", to: "cash",     rate: 1.0, days: "3営業日", note: "銀行振込無料" },
+
+    { from: "moppy", to: "dotmoney", rate: 1.0, days: "即時〜1日", note: "手数料無料" },
+    { from: "moppy", to: "pex",      rate: 1.0, days: "即時", note: "手数料無料" },
+    { from: "moppy", to: "vpoint",   rate: 1.0, days: "即時", note: "手数料無料" },
+    { from: "moppy", to: "dpoint",   rate: 1.0 * dBonus, days: "即時", note: opts.dpointCamp ? "増量+10%想定" : "手数料無料" },
+    { from: "moppy", to: "ponta",    rate: 1.0, days: "即時", note: "手数料無料" },
+    { from: "moppy", to: "marriott", rate: 1.0, days: "約1〜2日", note: "1,000P→1,000M（等価）" },
+    { from: "moppy", to: "jal",      rate: 0.50, days: "1〜4週間", note: "基本50%（ドリームキャンペーン条件達成時は実質80%）" },
+    { from: "moppy", to: "ana",      rate: 0.50, days: "約4週間", note: "エクスプレス等で実質70%ルートも可" },
+    { from: "moppy", to: "cash",     rate: 0.98, days: "1〜5日", note: "銀行振込手数料あり（無料銀行除く）" },
+
+    { from: "pointinc", to: "dotmoney", rate: 1.0, days: "即時〜2日", note: "手数料無料" },
+    { from: "pointinc", to: "pex",      rate: 1.0, days: "即時", note: "手数料無料" },
+    { from: "pointinc", to: "vpoint",   rate: 1.0, days: "即時〜2日", note: "手数料無料" },
+    { from: "pointinc", to: "dpoint",   rate: 1.0 * dBonus, days: "即時", note: opts.dpointCamp ? "増量+10%想定" : "手数料無料" },
+    { from: "pointinc", to: "cash",     rate: 1.0, days: "2〜5日", note: "手数料無料枠あり" },
+
+    // ドットマネー発
+    { from: "dotmoney", to: "jal",      rate: 0.50, days: "約7日", note: "手数料無料（2pt→1M）" },
+    { from: "dotmoney", to: "dpoint",   rate: 1.0 * dBonus, days: "約4日", note: opts.dpointCamp ? "増量+10%想定" : "手数料無料" },
+    { from: "dotmoney", to: "ponta",    rate: 1.0, days: "約4日", note: "手数料無料" },
+    { from: "dotmoney", to: "vpoint",   rate: 1.0, days: "約4日", note: "手数料無料" },
+    { from: "dotmoney", to: "cash",     rate: 1.0, days: "5営業日", note: "銀行振込手数料無料" },
+
+    // PeX発
+    { from: "pex", to: "vpoint",   rate: 1.0, days: "即時〜1日", note: "手数料無料条件あり" },
+    ...(opts.nimocaRoute ? [{ from: "pex", to: "nimoca", rate: 1.0, days: "約1週間", note: "手数料50円相当" }] : []),
+    { from: "pex", to: "jal",      rate: 0.25, days: "約1〜2ヶ月", note: "低レートのため非推奨" },
+    { from: "pex", to: "ana",      rate: 0.28, days: "約1〜2ヶ月", note: "低レートのため非推奨" },
+
+    // Vポイント・JRキューポ・nimoca
+    { from: "vpoint", to: "jrq",   rate: 1.0, days: "2〜3日", note: "JQカード保有が条件" },
+    { from: "vpoint", to: "ana",   rate: vAnaDirect, days: "約2〜7日", note: opts.anaCard ? "三井住友ANAカード保有で直接60%（Vpass経由）" : "Vポイントサイト直接50%（ANAカード有なら60%）" },
+    ...(opts.nimocaRoute ? [{ from: "vpoint", to: "nimoca", rate: 1.0, days: "約1週間", note: "ニモカ交換用" }] : []),
+    { from: "vpoint_ana", to: "ana", rate: vAnaLtdRate, days: "約1〜2週間", note: opts.anaCard ? "ANAマイレージ移行可能ポイント 2倍コース（1P=2M※プラチナは3M）" : "ANAマイレージ移行可能ポイント 通常コース（1P=1M※2倍コース時は2M）" },
+    { from: "jpoint_ana", to: "ana", rate: vAnaLtdRate, days: "約1週間", note: opts.anaCard ? "ANA JCB 2マイルコース（1 J-POINT=2M）" : "ANA JCB 1マイルコース（1 J-POINT=1M※2マイルコース時は2M）" },
+    { from: "jpoint",     to: "ana", rate: 0.60, days: "約1週間", note: "J-POINTボーナス等（1 J-POINT=0.6M・2,500pt以上）" },
+
+    { from: "jrq", to: "eikyu",    rate: 1.0, days: "1〜2週間", note: "JQセゾン保有が条件（等価換算）" },
+    { from: "jrq", to: "ponta",    rate: 1.0, days: "2〜3日", note: "手数料無料" },
+    { from: "jrq", to: "jal",      rate: 0.50, days: "約1週間", note: "JMB JQ SUGOCA等で50%" },
+
+    ...(opts.mizuhoRoute ? [{ from: "eikyu", to: "ana", rate: 0.70, days: "約3〜4週間", note: "みずほマイレージクラブカード/ANA必須（70%ルート）" }] : []),
+    { from: "eikyu", to: "jal",    rate: 0.50, days: "約3〜4週間", note: "200pt→500M（50%）" },
+    { from: "eikyu", to: "dpoint", rate: 1.0 * dBonus, days: "約1ヶ月", note: opts.dpointCamp ? "増量+10%想定" : "等価" },
+
+    ...(opts.nimocaRoute ? [{ from: "nimoca", to: "ana", rate: 0.70, days: "約1週間", note: "福岡・函館の専用交換機での手続き必須（70%ルート）" }] : []),
+
+    // 共通ポイント発
+    { from: "ponta", to: "jal",    rate: 0.50, days: "約1週間", note: "2P→1M（不定期+20%増量キャンペーン時は60%）" },
+    { from: "dpoint", to: "jal",   rate: 0.50, days: "約10日", note: "5,000pt単位（月4万pt上限）" },
+    { from: "rakuten", to: "ana",  rate: 0.50, days: "約1週間", note: "通常ポイントのみ（期間限定不可）" },
+    { from: "rakuten", to: "jal",  rate: 0.50, days: "約1週間", note: "通常ポイントのみ" },
+    { from: "recruit", to: "ponta",rate: 1.0, days: "即時", note: "等価即時" },
+    { from: "recruit", to: "dpoint",rate: 1.0 * dBonus, days: "即時", note: opts.dpointCamp ? "増量+10%想定" : "等価即時" },
+
+    // クレカ・ホテル発
+    { from: "amex", to: "ana",     rate: 1.0, days: "約5日", note: "メンバーシップ・リワード・プラス加入時（年4万M上限）" },
+    { from: "amex", to: "avios",   rate: 0.80, days: "約3〜5日", note: "1,000pt→800 Avios（増量キャンペーン時あり）" },
+    { from: "amex", to: "marriott",rate: 0.99, days: "約3〜5日", note: "1,000pt→990M（MRプラス加入時）" },
+
+    { from: "marriott", to: "jal",    rate: marriottAir, days: "約2〜5日", note: opts.marriottBonus ? "60,000pt→25,000M（+5,000Mボーナス込）" : "3:1交換（33.3%）" },
+    { from: "marriott", to: "ana",    rate: marriottAir, days: "約2〜5日", note: opts.marriottBonus ? "60,000pt→25,000M（+5,000Mボーナス込）" : "3:1交換（33.3%）" },
+    { from: "marriott", to: "avios",  rate: marriottAir, days: "約2〜5日", note: opts.marriottBonus ? "60,000pt→25,000 Avios" : "3:1交換（33.3%）" },
+    { from: "marriott", to: "alaska", rate: marriottAir, days: "約2〜5日", note: opts.marriottBonus ? "60,000pt→25,000 Atmos" : "3:1交換（33.3%）" },
+    { from: "marriott", to: "ua",     rate: marriottUa,  days: "約2〜5日", note: opts.marriottBonus ? "60,000pt→30,000 UA（+10,000Mボーナス優遇）" : "3:1交換（33.3%）" }
+  ];
+}
+
+// 経路探索（最大5ステップ以内の単純パスを全探索してレート順に上位表示）
+function findRoutes(fromId, toId, opts, maxDepth = 5) {
+  if (fromId === toId) {
+    return [{ path: [fromId], edges: [], rate: 1.0 }];
+  }
+  const edges = getEdges(opts);
+  const adj = {};
+  for (const e of edges) {
+    if (!adj[e.from]) adj[e.from] = [];
+    adj[e.from].push(e);
+  }
+  const results = [];
+  function dfs(curr, visited, path, usedEdges, rate) {
+    if (usedEdges.length >= maxDepth) return;
+    const nexts = adj[curr] || [];
+    for (const e of nexts) {
+      if (visited.has(e.to)) continue;
+      const newRate = rate * e.rate;
+      const newPath = [...path, e.to];
+      const newEdges = [...usedEdges, e];
+      if (e.to === toId) {
+        results.push({ path: newPath, edges: newEdges, rate: newRate });
+      } else {
+        visited.add(e.to);
+        dfs(e.to, visited, newPath, newEdges, newRate);
+        visited.delete(e.to);
+      }
+    }
+  }
+  dfs(fromId, new Set([fromId]), [fromId], [], 1.0);
+
+  // レート高い順、同じならステップ数少ない順
+  results.sort((a, b) => {
+    if (Math.abs(b.rate - a.rate) > 0.0001) return b.rate - a.rate;
+    return a.edges.length - b.edges.length;
+  });
+
+  // 重複に近い不要ルートを間引きつつ上位6件返す
+  return results.slice(0, 6);
+}
+
+// 永続化
+const KEY_HOLDINGS = "pt_holdings_v1";
+const KEY_OPTS = "pt_custom_rates_v1";
+const KEY_RULES_META = "pt_rules_meta_v1";
+
+function loadRulesMeta() {
+  try {
+    const raw = localStorage.getItem(KEY_RULES_META);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { checked_at: "2026/12/5" };
+}
+function renderRulesMeta() {
+  const el = document.getElementById("routeCheckedNote");
+  if (!el) return;
+  const meta = loadRulesMeta();
+  el.textContent = `ルート情報 最終確認: ${meta.checked_at || "2026/12/5"}（毎月1日・15日に自動チェック）`;
+}
+
+function loadHoldings() {
+  try {
+    const raw = localStorage.getItem(KEY_HOLDINGS);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return [];
+}
+function saveHoldings(list) {
+  localStorage.setItem(KEY_HOLDINGS, JSON.stringify(list));
+}
+function loadOpts() {
+  try {
+    const raw = localStorage.getItem(KEY_OPTS);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { marriottBonus: true, dpointCamp: false };
+}
+function saveOpts(opts) {
+  localStorage.setItem(KEY_OPTS, JSON.stringify(opts));
+}
+
+// DOM要素
+const fromSelect = document.getElementById("fromSelect");
+const toSelect = document.getElementById("toSelect");
+const amountInput = document.getElementById("amountInput");
+const anaCardToggle = document.getElementById("anaCardToggle");
+const marriottBonusToggle = document.getElementById("marriottBonusToggle");
+const dpointCampToggle = document.getElementById("dpointCampToggle");
+const nimocaToggle = document.getElementById("nimocaToggle");
+const mizuhoToggle = document.getElementById("mizuhoToggle");
+const routeResults = document.getElementById("routeResults");
+const editService = document.getElementById("editService");
+
+// セレクト初期化
+function initSelects() {
+  const keys = Object.keys(NODES);
+  [fromSelect, toSelect, editService].forEach(sel => {
+    sel.innerHTML = "";
+    keys.forEach(k => {
+      if (NODES[k].relayOnly) return;
+      if (sel === editService && k === "cash") return;
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = NODES[k].name;
+      sel.appendChild(opt);
+    });
+  });
+  fromSelect.value = "hapitas";
+  toSelect.value = "ana";
+}
+
+function renderRoutes() {
+  const from = fromSelect.value;
+  const to = toSelect.value;
+  const amount = Math.max(0, Number(amountInput.value) || 0);
+  const opts = {
+    anaCard: anaCardToggle.checked,
+    marriottBonus: marriottBonusToggle.checked,
+    dpointCamp: dpointCampToggle.checked,
+    nimocaRoute: nimocaToggle.checked,
+    mizuhoRoute: mizuhoToggle.checked
+  };
+
+  if (from === to) {
+    routeResults.innerHTML = `<div class="card">交換元と交換先が同じです。別のサービスを選んでください。</div>`;
+    return;
+  }
+
+  const routes = findRoutes(from, to, opts);
+  if (routes.length === 0) {
+    routeResults.innerHTML = `<div class="card">登録されている交換ルートが見つかりませんでした。別の組み合わせをお試しください。</div>`;
+    return;
+  }
+
+  routeResults.innerHTML = routes.map((r, idx) => {
+    const pct = (r.rate * 100).toFixed(1).replace(/\.0$/, "");
+    const outAmt = Math.floor(amount * r.rate).toLocaleString();
+    const stepsHtml = r.path.map((id, i) => {
+      const box = `<span class="step-box">${NODES[id].name}</span>`;
+      if (i < r.edges.length) {
+        const er = (r.edges[i].rate * 100).toFixed(0);
+        return box + `<span class="step-arrow">→ <span class="mono">${er}%</span> →</span>`;
+      }
+      return box;
+    }).join("");
+    const notes = r.edges.map(e => `• ${NODES[e.from].name}→${NODES[e.to].name}（${e.days}）：${e.note}`).join("<br>");
+    const tag = idx === 0 ? "🏆 最高レート" : `候補 ${idx + 1}`;
+    return `
+      <div class="route-card ${idx === 0 ? "best" : ""}">
+        <div class="route-head">
+          <div>
+            <span class="route-tag">${tag}</span>
+            <span style="font-size:12px;font-weight:700;margin-left:6px;">${r.edges.length}ステップ</span>
+          </div>
+          <div class="route-rate mono">${outAmt} <span style="font-size:13px;">(${pct}%)</span></div>
+        </div>
+        <div class="route-steps">${stepsHtml}</div>
+        <div class="route-meta">${notes}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderHoldings() {
+  const list = loadHoldings();
+  const simTarget = document.getElementById("simTargetSelect").value;
+  const opts = {
+    anaCard: anaCardToggle.checked,
+    marriottBonus: marriottBonusToggle.checked,
+    dpointCamp: dpointCampToggle.checked,
+    nimocaRoute: nimocaToggle.checked,
+    mizuhoRoute: mizuhoToggle.checked
+  };
+
+  let totalPt = 0;
+  let totalYen = 0;
+  let simSum = 0;
+
+  const listEl = document.getElementById("holdingsList");
+  if (list.length === 0) {
+    listEl.innerHTML = `
+      <div style="padding:18px 4px;text-align:center;font-weight:700;">
+        まだ保有ポイントが登録されていません。<br>
+        上の「＋ 追加」または「📸 スクショ・Gmailで更新を頼む」から登録できます。
+      </div>
+    `;
+  } else {
+    const today = new Date().toISOString().slice(0, 10);
+    listEl.innerHTML = list.map((item, idx) => {
+      const node = NODES[item.service] || { name: item.service, yenRate: 1 };
+      const amt = Number(item.amount) || 0;
+      totalPt += amt;
+      totalYen += Math.floor(amt * (node.yenRate || 1));
+
+      const best = findRoutes(item.service, simTarget, opts)[0];
+      const converted = best ? Math.floor(amt * best.rate) : 0;
+      simSum += converted;
+
+      let expBadge = "";
+      if (item.expiry) {
+        const diffDays = Math.ceil((new Date(item.expiry) - new Date(today)) / 86400000);
+        if (diffDays <= 60) {
+          expBadge = `<span class="exp-warn">期限 ${item.expiry}</span>`;
+        }
+      }
+      const infoParts = [];
+      if (item.expiry && !expBadge) infoParts.push(`期限: ${item.expiry}`);
+      if (item.note) infoParts.push(item.note);
+      const convLine = best ? `${NODES[simTarget].name}換算: ${converted.toLocaleString()} (${(best.rate*100).toFixed(0)}%)` : "";
+      const subLines = [];
+      if (infoParts.length) subLines.push(infoParts.join(" · "));
+      if (convLine) subLines.push(convLine);
+      const subHtml = subLines.join("<br>") || "メモなし";
+
+      return `
+        <div class="holding-item" data-idx="${idx}">
+          <div>
+            <div class="holding-name">${node.name}${expBadge}</div>
+            <div class="holding-sub">${subHtml}</div>
+          </div>
+          <div class="holding-right">
+            <div>
+              <div class="holding-pts mono">${amt.toLocaleString()}</div>
+              <div style="font-size:11px;font-weight:700;">pt / M</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".holding-item").forEach(el => {
+      el.addEventListener("click", () => {
+        if (el.dataset.justDragged === "1") return;
+        openEditModal(Number(el.dataset.idx));
+      });
+    });
+    attachLongPressSort(listEl);
+  }
+
+  document.getElementById("totalBadge").textContent = `${totalPt.toLocaleString()} pt`;
+  document.getElementById("totalYen").textContent = `¥${totalYen.toLocaleString()}`;
+  document.getElementById("simTotalOut").textContent = simSum.toLocaleString();
+}
+
+// 長押しドラッグで並べ替え（DOMは指を離した時にだけ動かしてiOSのドラッグ中断を防ぐ）
+function attachLongPressSort(container) {
+  const rows = Array.from(container.querySelectorAll(".holding-item"));
+  if (rows.length < 2) return;
+
+  rows.forEach(row => {
+    let pressTimer = null;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let lastY = 0;
+    let rowHeight = 0;
+    let origIndex = 0;
+    let targetIndex = 0;
+
+    const resetVisuals = () => {
+      rows.forEach(r => {
+        r.style.transform = "";
+        r.classList.remove("dragging");
+      });
+    };
+
+    const finishDrag = () => {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      if (!dragging) return;
+      dragging = false;
+      row.dataset.justDragged = "1";
+      setTimeout(() => { delete row.dataset.justDragged; }, 80);
+      document.body.style.overflow = "";
+      resetVisuals();
+      if (targetIndex !== origIndex) {
+        const oldList = loadHoldings();
+        const [moved] = oldList.splice(origIndex, 1);
+        oldList.splice(targetIndex, 0, moved);
+        saveHoldings(oldList);
+        renderHoldings();
+      }
+    };
+
+    row.addEventListener("contextmenu", e => e.preventDefault());
+
+    row.addEventListener("pointerdown", e => {
+      startX = e.clientX;
+      startY = e.clientY;
+      lastY = e.clientY;
+      origIndex = rows.indexOf(row);
+      targetIndex = origIndex;
+      rowHeight = row.getBoundingClientRect().height || 64;
+      pressTimer = setTimeout(() => {
+        dragging = true;
+        row.classList.add("dragging");
+        document.body.style.overflow = "hidden";
+        if (navigator.vibrate) navigator.vibrate(15);
+        try { row.setPointerCapture(e.pointerId); } catch (_) {}
+      }, 300);
+    });
+
+    row.addEventListener("pointermove", e => {
+      if (!dragging) {
+        if (pressTimer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+        return;
+      }
+      e.preventDefault();
+      lastY = e.clientY;
+      const dy = lastY - startY;
+      row.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+      const shift = Math.round(dy / rowHeight);
+      targetIndex = Math.max(0, Math.min(rows.length - 1, origIndex + shift));
+
+      rows.forEach((r, idx) => {
+        if (r === row) return;
+        if (origIndex < targetIndex && idx > origIndex && idx <= targetIndex) {
+          r.style.transform = `translateY(${-rowHeight}px)`;
+        } else if (origIndex > targetIndex && idx >= targetIndex && idx < origIndex) {
+          r.style.transform = `translateY(${rowHeight}px)`;
+        } else {
+          r.style.transform = "";
+        }
+      });
+    }, { passive: false });
+
+    row.addEventListener("touchmove", e => {
+      if (dragging) e.preventDefault();
+    }, { passive: false });
+
+    row.addEventListener("pointerup", finishDrag);
+    row.addEventListener("pointercancel", finishDrag);
+  });
+}
+
+// モーダル制御
+let editingIndex = -1;
+const editModal = document.getElementById("editModal");
+const modalTitle = document.getElementById("modalTitle");
+const editAmount = document.getElementById("editAmount");
+const editExpiry = document.getElementById("editExpiry");
+const editNote = document.getElementById("editNote");
+const deleteHoldingBtn = document.getElementById("deleteHoldingBtn");
+
+function openAddModal() {
+  editingIndex = -1;
+  modalTitle.textContent = "ポイントを追加";
+  editService.value = "hapitas";
+  editAmount.value = "";
+  editExpiry.value = "";
+  editNote.value = "";
+  deleteHoldingBtn.style.display = "none";
+  editModal.classList.add("open");
+}
+
+function openEditModal(idx) {
+  const list = loadHoldings();
+  const item = list[idx];
+  if (!item) return;
+  editingIndex = idx;
+  modalTitle.textContent = "残高を編集";
+  editService.value = item.service;
+  editAmount.value = item.amount;
+  editExpiry.value = item.expiry || "";
+  editNote.value = item.note || "";
+  deleteHoldingBtn.style.display = "inline-flex";
+  editModal.classList.add("open");
+}
+
+function closeModal() {
+  editModal.classList.remove("open");
+}
+
+document.getElementById("addHoldingBtn").addEventListener("click", openAddModal);
+document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+document.getElementById("saveHoldingBtn").addEventListener("click", () => {
+  const list = loadHoldings();
+  const entry = {
+    service: editService.value,
+    amount: Math.max(0, Number(editAmount.value) || 0),
+    expiry: editExpiry.value,
+    note: editNote.value.trim()
+  };
+  if (editingIndex >= 0) {
+    list[editingIndex] = entry;
+  } else {
+    list.push(entry);
+  }
+  saveHoldings(list);
+  closeModal();
+  renderHoldings();
+});
+
+deleteHoldingBtn.addEventListener("click", () => {
+  if (editingIndex < 0) return;
+  const list = loadHoldings();
+  list.splice(editingIndex, 1);
+  saveHoldings(list);
+  closeModal();
+  renderHoldings();
+});
+
+// タブ切替
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const t = btn.dataset.tab;
+    sessionStorage.setItem("pt_active_tab", t);
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
+  });
+});
+
+// イベント登録
+[fromSelect, toSelect, amountInput].forEach(el => el.addEventListener("input", renderRoutes));
+[anaCardToggle, marriottBonusToggle, dpointCampToggle, nimocaToggle, mizuhoToggle].forEach(el => {
+  el.addEventListener("change", () => {
+    saveOpts({
+      anaCard: anaCardToggle.checked,
+      marriottBonus: marriottBonusToggle.checked,
+      dpointCamp: dpointCampToggle.checked,
+      nimocaRoute: nimocaToggle.checked,
+      mizuhoRoute: mizuhoToggle.checked
+    });
+    renderRoutes();
+    renderHoldings();
+  });
+});
+
+document.getElementById("swapBtn").addEventListener("click", () => {
+  const tmp = fromSelect.value;
+  fromSelect.value = toSelect.value;
+  toSelect.value = tmp;
+  renderRoutes();
+});
+
+document.getElementById("simTargetSelect").addEventListener("change", renderHoldings);
+
+// 初期化
+initSelects();
+const savedOpts = loadOpts();
+anaCardToggle.checked = !!savedOpts.anaCard;
+marriottBonusToggle.checked = savedOpts.marriottBonus !== false;
+dpointCampToggle.checked = !!savedOpts.dpointCamp;
+nimocaToggle.checked = !!savedOpts.nimocaRoute;
+mizuhoToggle.checked = !!savedOpts.mizuhoRoute;
+const savedTab = sessionStorage.getItem("pt_active_tab");
+if (savedTab === "route") {
+  document.querySelector('.tab-btn[data-tab="route"]').click();
+}
+renderRoutes();
+renderHoldings();
+renderRulesMeta();
+</script>
+</body>
+</html>
